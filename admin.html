@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akash Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#030303;
+color:white;
+padding:20px;
+overflow-x:hidden;
+background-image:
+radial-gradient(circle at top left, rgba(0,191,255,0.15), transparent 25%),
+radial-gradient(circle at bottom right, rgba(0,89,255,0.18), transparent 30%);
+}
+
+body::before{
+content:"";
+position:fixed;
+width:500px;
+height:500px;
+background:radial-gradient(circle,#00bfff 0%,transparent 70%);
+filter:blur(120px);
+opacity:0.25;
+top:-150px;
+left:-150px;
+z-index:-1;
+animation:floatGlow 6s infinite alternate;
+}
+
+body::after{
+content:"";
+position:fixed;
+width:450px;
+height:450px;
+background:radial-gradient(circle,#0044ff 0%,transparent 70%);
+filter:blur(120px);
+opacity:0.25;
+bottom:-120px;
+right:-120px;
+z-index:-1;
+animation:floatGlow 7s infinite alternate;
+}
+
+@keyframes floatGlow{
+from{transform:translateY(-20px);}
+to{transform:translateY(20px);}
+}
+
+.title{
+font-size:36px;
+font-weight:700;
+color:#00bfff;
+margin-bottom:25px;
+text-shadow:0 0 20px #00bfff;
+}
+
+.card{
+background:rgba(255,255,255,0.04);
+padding:28px;
+border-radius:28px;
+margin-bottom:22px;
+border:1px solid rgba(255,255,255,0.08);
+backdrop-filter:blur(18px);
+box-shadow:
+0 0 25px rgba(0,191,255,0.12),
+0 0 60px rgba(0,80,255,0.08);
+transition:0.35s;
+position:relative;
+overflow:hidden;
+}
+
+.card:hover{
+transform:translateY(-4px) scale(1.01);
+box-shadow:
+0 0 35px rgba(0,191,255,0.22),
+0 0 80px rgba(0,80,255,0.12);
+}
+
+.card::before{
+content:"";
+position:absolute;
+width:140px;
+height:140px;
+background:radial-gradient(circle,rgba(0,191,255,0.22),transparent 70%);
+right:-40px;
+top:-40px;
+filter:blur(25px);
+}
+
+.label{
+color:#00bfff;
+font-weight:600;
+}
+
+.row{
+margin-top:12px;
+line-height:28px;
+}
+
+button{
+padding:13px 24px;
+border:none;
+border-radius:14px;
+margin-top:18px;
+margin-right:10px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+letter-spacing:0.4px;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.approve{
+background:linear-gradient(90deg,#00cc66,#00ff99);
+color:white;
+box-shadow:0 0 20px rgba(0,255,136,0.35);
+}
+
+.reject{
+background:linear-gradient(90deg,#ff2d55,#ff0033);
+color:white;
+box-shadow:0 0 20px rgba(255,0,85,0.35);
+}
+
+</style>
+</head>
+<body>
+
+<div class="title">AKASH CONTROL PANEL</div>
+
+<div id="data"></div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+getDocs,
+doc,
+updateDoc,
+deleteDoc
+}
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBF3Jogmn2E-jRY6lIF9yR5qHURU9xhak8",
+authDomain: "akash-65165.firebaseapp.com",
+projectId: "akash-65165",
+storageBucket: "akash-65165.firebasestorage.app",
+messagingSenderId: "62675604922",
+appId: "1:62675604922:web:7ec9bd6567c7a0c7d93983"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadData(){
+
+const querySnapshot = await getDocs(collection(db,"confessions"));
+
+let output = "";
+
+querySnapshot.forEach((docSnap)=>{
+
+const data = docSnap.data();
+
+if(data.approved===false){
+
+output += `
+<div class="card">
+
+<div class="row">
+<span class="label">Username:</span>
+${data.username}
+</div>
+
+<div class="row">
+<span class="label">Roll No:</span>
+${data.rollno}
+</div>
+
+<div class="row">
+<span class="label">Confession:</span>
+<br><br>
+${data.confession}
+</div>
+
+<div class="row">
+<span class="label">Time:</span>
+${data.time}
+</div>
+
+<button class="approve" onclick="approvePost('${docSnap.id}')">
+Approve
+</button>
+
+<button class="reject" onclick="rejectPost('${docSnap.id}')">
+Reject
+</button>
+
+</div>
+`;
+
+}
+
+});
+
+document.getElementById("data").innerHTML = output;
+
+}
+
+window.approvePost = async function(id){
+
+const ref = doc(db,"confessions",id);
+
+await updateDoc(ref,{
+approved:true
+});
+
+location.reload();
+
+}
+
+window.rejectPost = async function(id){
+
+await deleteDoc(doc(db,"confessions",id));
+
+location.reload();
+
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Akash Public Feed</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+background:black;
+color:white;
+font-family:Poppins;
+padding:20px;
+}
+
+.title{
+font-size:36px;
+font-weight:700;
+color:#00bfff;
+margin-bottom:30px;
+text-shadow:0 0 20px #00bfff;
+}
+
+.post{
+background:rgba(255,255,255,0.05);
+padding:22px;
+border-radius:22px;
+margin-bottom:20px;
+}
+
+.time{
+margin-top:15px;
+font-size:12px;
+color:#888;
+}
+
+</style>
+</head>
+<body>
+
+<div class="title">PUBLIC CONFESSIONS</div>
+
+<div id="posts"></div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBF3Jogmn2E-jRY6lIF9yR5qHURU9xhak8",
+authDomain: "akash-65165.firebaseapp.com",
+projectId: "akash-65165",
+storageBucket: "akash-65165.firebasestorage.app",
+messagingSenderId: "62675604922",
+appId: "1:62675604922:web:7ec9bd6567c7a0c7d93983"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadPosts(){
+
+const querySnapshot = await getDocs(collection(db,"confessions"));
+
+let output = "";
+
+querySnapshot.forEach((doc)=>{
+
+const data = doc.data();
+
+if(data.approved===true){
+
+output += `
+<div class="post">
+<div>${data.confession}</div>
+<div class="time">${data.time}</div>
+</div>
+`;
+
+}
+
+});
+
+document.getElementById("posts").innerHTML = output;
+
+}
+
+loadPosts();
+
+</script>
+
+</body>
+</html>

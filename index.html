@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akash Confessions</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:black;
+overflow-x:hidden;
+color:white;
+}
+
+video{
+position:fixed;
+width:100%;
+height:100%;
+object-fit:cover;
+z-index:-3;
+}
+
+.overlay{
+position:fixed;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.75);
+z-index:-2;
+}
+
+.flame{
+position:fixed;
+width:450px;
+height:450px;
+background:radial-gradient(circle,#00bfff 0%,transparent 70%);
+filter:blur(100px);
+opacity:0.6;
+animation:move 6s infinite alternate;
+z-index:-1;
+}
+
+.flame1{
+left:-100px;
+top:-100px;
+}
+
+.flame2{
+right:-100px;
+bottom:-100px;
+}
+
+@keyframes move{
+from{transform:translateY(-20px);}
+to{transform:translateY(20px);}
+}
+
+.container{
+width:100%;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.box{
+width:420px;
+padding:35px;
+border-radius:30px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(20px);
+box-shadow:0 0 40px rgba(0,170,255,0.3);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.logo{
+text-align:center;
+font-size:34px;
+font-weight:700;
+color:#00bfff;
+text-shadow:0 0 20px #00bfff;
+margin-bottom:12px;
+}
+
+.subtitle{
+text-align:center;
+color:#ccc;
+font-size:14px;
+line-height:24px;
+margin-bottom:25px;
+}
+
+input,textarea{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+outline:none;
+border-radius:15px;
+background:rgba(255,255,255,0.08);
+color:white;
+font-size:15px;
+}
+
+textarea{
+height:140px;
+resize:none;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:18px;
+border:none;
+border-radius:15px;
+background:linear-gradient(90deg,#00a2ff,#0044ff);
+color:white;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+box-shadow:0 0 25px rgba(0,140,255,0.5);
+}
+
+.notice{
+margin-top:18px;
+padding:15px;
+border-radius:15px;
+background:rgba(255,255,255,0.05);
+color:#cfcfcf;
+font-size:13px;
+line-height:24px;
+}
+
+.success{
+margin-top:20px;
+color:#00ff88;
+text-align:center;
+display:none;
+}
+
+.feed{
+margin-top:25px;
+}
+
+.post{
+background:rgba(255,255,255,0.05);
+padding:18px;
+border-radius:18px;
+margin-top:15px;
+}
+
+.post-title{
+color:#00bfff;
+font-weight:600;
+margin-bottom:10px;
+}
+
+.post-time{
+margin-top:12px;
+font-size:12px;
+color:#888;
+}
+
+</style>
+</head>
+<body>
+
+<video autoplay muted loop>
+<source src="background.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+<div class="flame flame1"></div>
+<div class="flame flame2"></div>
+
+<div class="container">
+
+<div class="box">
+
+<div class="logo">AKASH CONFESSIONS</div>
+
+<div class="subtitle">
+Private School Confession Platform
+</div>
+
+<input type="text" id="username" placeholder="Enter Username">
+
+<input type="text" id="rollno" placeholder="Enter Password">
+
+<textarea id="confession" placeholder="Tell your confession..."></textarea>
+
+<div class="notice">
+Your username will stay private.
+Only admin can review submissions before posting.
+</div>
+
+<button onclick="sendConfession()">
+Send Confession
+</button>
+
+<div class="success" id="successMsg">
+✔ Confession sent successfully
+</div>
+
+<div class="feed" id="feed"></div>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+getDocs
+}
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBF3Jogmn2E-jRY6lIF9yR5qHURU9xhak8",
+authDomain: "akash-65165.firebaseapp.com",
+projectId: "akash-65165",
+storageBucket: "akash-65165.firebasestorage.app",
+messagingSenderId: "62675604922",
+appId: "1:62675604922:web:7ec9bd6567c7a0c7d93983"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.sendConfession = async function(){
+
+let username = document.getElementById("username").value;
+let rollno = document.getElementById("rollno").value;
+let confession = document.getElementById("confession").value;
+
+if(username==="" || rollno==="" || confession===""){
+alert("Fill all fields");
+return;
+}
+
+await addDoc(collection(db,"confessions"),{
+username,
+rollno,
+confession,
+approved:false,
+time:new Date().toLocaleString()
+});
+
+document.getElementById("successMsg").style.display="block";
+
+document.getElementById("confession").value="";
+
+}
+
+</script>
+
+</body>
+</html>
